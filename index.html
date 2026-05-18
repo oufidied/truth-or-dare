@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Truth or Dare" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d0814" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d0814'/><text y='.9em' font-size='80' x='10'>🔥</text></svg>" />
+  <title>Ignite — Truth or Dare</title>
+  <style>
+    /* ═══════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-deep:       #0d0814;
+      --bg-mid:        #181124;
+      --bg-card:       #251c33;
+      --bg-card2:      #1e1630;
+      --accent-pink:   #ff2a85;
+      --accent-pink2:  #ff6bb5;
+      --accent-blue:   #5b6fff;
+      --accent-blue2:  #8b9aff;
+      --accent-purple: #9b4dff;
+      --text-bright:   #ffffff;
+      --text-soft:     #c4b8d8;
+      --text-muted:    #7a6e8a;
+      --mild-color:    #43e97b;
+      --mild-dark:     #1a6635;
+      --spicy-color:   #fa8231;
+      --spicy-dark:    #6b3510;
+      --extreme-color: #ff2a85;
+      --extreme-dark:  #6b0f38;
+      --font-display:  'Georgia', 'Times New Roman', serif;
+      --font-body:     -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --radius-lg:     20px;
+      --radius-md:     14px;
+      --radius-sm:     10px;
+      --shadow-pink:   0 0 30px rgba(255, 42, 133, 0.4);
+      --shadow-blue:   0 0 30px rgba(91, 111, 255, 0.4);
+      --shadow-card:   0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-bright);
+      font-family: var(--font-body);
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    /* ═══════════════════════════════════════
+       ANIMATED BACKGROUND
+    ═══════════════════════════════════════ */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: orbFloat 12s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 320px; height: 320px; background: var(--accent-pink); top: -80px; left: -60px; animation-delay: 0s; }
+    .orb2 { width: 280px; height: 280px; background: var(--accent-purple); top: 40%; right: -80px; animation-delay: -4s; }
+    .orb3 { width: 200px; height: 200px; background: var(--accent-blue); bottom: -60px; left: 20%; animation-delay: -8s; }
+
+    @keyframes orbFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN SYSTEM
+    ═══════════════════════════════════════ */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(16px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+    .screen.exit {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    /* ═══════════════════════════════════════
+       TYPOGRAPHY
+    ═══════════════════════════════════════ */
+    .logo-title {
+      font-family: var(--font-display);
+      font-size: clamp(42px, 12vw, 64px);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-pink2) 50%, var(--accent-pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      filter: drop-shadow(0 0 20px rgba(255,42,133,0.5));
+    }
+    .logo-sub {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    h2 {
+      font-size: clamp(18px, 5vw, 24px);
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-soft);
+      letter-spacing: 0.5px;
+    }
+
+    /* ═══════════════════════════════════════
+       LAYOUT CONTAINERS
+    ═══════════════════════════════════════ */
+    .inner {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ═══════════════════════════════════════
+       DIVIDER
+    ═══════════════════════════════════════ */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,42,133,0.3), transparent);
+      margin: 4px 0;
+    }
+
+    /* ═══════════════════════════════════════
+       INPUTS
+    ═══════════════════════════════════════ */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .input-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap .icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      pointer-events: none;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-md);
+      color: var(--text-bright);
+      font-family: var(--font-body);
+      font-size: 16px;
+      padding: 14px 16px 14px 48px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 3px rgba(255,42,133,0.12);
+    }
+    input::placeholder { color: var(--text-muted); }
+    select { padding-left: 16px; cursor: pointer; }
+    textarea {
+      padding-left: 16px;
+      padding-top: 14px;
+      resize: none;
+      min-height: 80px;
+    }
+
+    /* ═══════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════ */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-pink) 0%, #c01060 100%);
+      color: #fff;
+      font-size: 17px;
+      padding: 18px 32px;
+      box-shadow: 0 4px 24px rgba(255,42,133,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 32px rgba(255,42,133,0.65); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      color: var(--text-soft);
+      font-size: 14px;
+      padding: 12px 20px;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+
+    .btn-icon {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      z-index: 20;
+    }
+    .btn-icon:active { transform: scale(0.92); }
+
+    /* Shimmer effect on primary btn */
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      animation: shimmer 3s infinite;
+    }
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      50%, 100% { left: 160%; }
+    }
+
+    /* ═══════════════════════════════════════
+       HEADER BADGE (player turn)
+    ═══════════════════════════════════════ */
+    .player-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,42,133,0.12);
+      border: 1px solid rgba(255,42,133,0.3);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-pink2);
+      letter-spacing: 0.3px;
+    }
+    .player-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      box-shadow: 0 0 6px var(--accent-pink);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ═══════════════════════════════════════
+       CATEGORY CARDS
+    ═══════════════════════════════════════ */
+    .category-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 22px 22px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .cat-card:active { transform: scale(0.98); }
+
+    .cat-card.mild   { border-color: rgba(67,233,123,0.25); }
+    .cat-card.spicy  { border-color: rgba(250,130,49,0.25); }
+    .cat-card.extreme{ border-color: rgba(255,42,133,0.25); }
+
+    .cat-card.mild::before   { background: radial-gradient(circle at 0 50%, rgba(67,233,123,0.08), transparent 70%); opacity: 1; }
+    .cat-card.spicy::before  { background: radial-gradient(circle at 0 50%, rgba(250,130,49,0.08), transparent 70%); opacity: 1; }
+    .cat-card.extreme::before{ background: radial-gradient(circle at 0 50%, rgba(255,42,133,0.08), transparent 70%); opacity: 1; }
+
+    .cat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+
+    .cat-icon {
+      font-size: 36px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+    .cat-info { flex: 1; }
+    .cat-name {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .cat-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .cat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+    .mild   .cat-name  { color: var(--mild-color);    }
+    .spicy  .cat-name  { color: var(--spicy-color);   }
+    .extreme.cat-name, .extreme .cat-name { color: var(--extreme-color); }
+    .mild   .cat-tag   { background: rgba(67,233,123,0.15);  color: var(--mild-color);    }
+    .spicy  .cat-tag   { background: rgba(250,130,49,0.15);  color: var(--spicy-color);   }
+    .extreme .cat-tag  { background: rgba(255,42,133,0.15); color: var(--extreme-color); }
+
+    .cat-arrow { font-size: 20px; color: var(--text-muted); }
+
+    /* ═══════════════════════════════════════
+       GAMEPLAY SCREEN
+    ═══════════════════════════════════════ */
+    .choice-area {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .choice-btn {
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s, box-shadow 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .choice-btn:active { transform: scale(0.97); }
+
+    .choice-truth {
+      background: linear-gradient(135deg, #1a1f5e 0%, #2a2f8e 50%, #1e2566 100%);
+      box-shadow: 0 4px 24px rgba(91,111,255,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(91,111,255,0.4);
+    }
+    .choice-truth:hover { box-shadow: 0 6px 32px rgba(91,111,255,0.55); }
+
+    .choice-dare {
+      background: linear-gradient(135deg, #5e0f2e 0%, #9e1450 50%, #6e0f38 100%);
+      box-shadow: 0 4px 24px rgba(255,42,133,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,42,133,0.4);
+    }
+    .choice-dare:hover { box-shadow: 0 6px 32px rgba(255,42,133,0.55); }
+
+    .choice-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .choice-word {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: var(--font-display);
+      font-style: italic;
+    }
+    .choice-truth .choice-word { color: var(--accent-blue2); }
+    .choice-dare  .choice-word { color: var(--accent-pink2); }
+
+    .choice-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+    }
+    .choice-emoji { font-size: 40px; }
+
+    /* ─── Prompt Card ─── */
+    .prompt-card-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .prompt-card-wrap.visible { display: flex; }
+
+    .prompt-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      border: 1.5px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      animation: cardReveal 0.45s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes cardReveal {
+      0%   { opacity: 0; transform: scale(0.85) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .prompt-card.truth-card {
+      border-color: rgba(91,111,255,0.35);
+      background: linear-gradient(160deg, #1a1f5e22 0%, var(--bg-card) 60%);
+    }
+    .prompt-card.dare-card {
+      border-color: rgba(255,42,133,0.35);
+      background: linear-gradient(160deg, #5e0f2e22 0%, var(--bg-card) 60%);
+    }
+    .prompt-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 50px;
+      margin-bottom: 14px;
+    }
+    .truth-card .prompt-type-badge { background: rgba(91,111,255,0.18); color: var(--accent-blue2); }
+    .dare-card  .prompt-type-badge { background: rgba(255,42,133,0.18); color: var(--accent-pink2); }
+
+    .prompt-text {
+      font-size: clamp(16px, 4.5vw, 20px);
+      line-height: 1.6;
+      color: var(--text-bright);
+      font-weight: 500;
+    }
+
+    .prompt-glow {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.12;
+      top: -40px; right: -40px;
+      pointer-events: none;
+    }
+    .truth-card .prompt-glow { background: var(--accent-blue); }
+    .dare-card  .prompt-glow { background: var(--accent-pink); }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+      margin-top: 12px;
+    }
+    .pill-mild    { background: rgba(67,233,123,0.12);  color: var(--mild-color);    }
+    .pill-spicy   { background: rgba(250,130,49,0.12);  color: var(--spicy-color);   }
+    .pill-extreme { background: rgba(255,42,133,0.12); color: var(--extreme-color); }
+
+    /* ─── Next player / back buttons ─── */
+    .action-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-next {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent-pink) 0%, #c01060 100%);
+      color: #fff;
+      font-size: 15px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 20px rgba(255,42,133,0.4);
+    }
+    .btn-back-cat {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+    }
+
+    /* ═══════════════════════════════════════
+       WELCOME SCREEN SPECIFICS
+    ═══════════════════════════════════════ */
+    #screen-welcome {
+      justify-content: center;
+    }
+    .welcome-inner {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+      text-align: center;
+    }
+    .logo-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .flame-icon {
+      font-size: 56px;
+      display: block;
+      animation: flameWiggle 2s ease-in-out infinite;
+    }
+    @keyframes flameWiggle {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.05); }
+    }
+    .welcome-tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 260px;
+    }
+    .player-inputs {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .players-row {
+      display: flex;
+      gap: 10px;
+    }
+    .players-row .input-group { flex: 1; }
+
+    /* ═══════════════════════════════════════
+       SETTINGS SCREEN
+    ═══════════════════════════════════════ */
+    #screen-settings {
+      justify-content: flex-start;
+    }
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px 0;
+      width: 100%;
+      max-width: 420px;
+      align-self: center;
+    }
+    .settings-title {
+      font-size: 22px;
+      font-weight: 800;
+      flex: 1;
+    }
+
+    .add-prompt-card {
+      background: var(--bg-card);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .add-prompt-card h3 {
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+    .type-row {
+      display: flex;
+      gap: 8px;
+    }
+    .type-toggle {
+      flex: 1;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+    }
+    .type-toggle.active-truth  { background: rgba(91,111,255,0.2);  border-color: rgba(91,111,255,0.5);  color: var(--accent-blue2); }
+    .type-toggle.active-dare   { background: rgba(255,42,133,0.2);  border-color: rgba(255,42,133,0.5);  color: var(--accent-pink2); }
+
+    .cat-row {
+      display: flex;
+      gap: 8px;
+    }
+    .cat-toggle {
+      flex: 1;
+      padding: 9px 4px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .cat-toggle.active-mild    { background: rgba(67,233,123,0.15);  border-color: rgba(67,233,123,0.4);  color: var(--mild-color); }
+    .cat-toggle.active-spicy   { background: rgba(250,130,49,0.15);  border-color: rgba(250,130,49,0.4);  color: var(--spicy-color); }
+    .cat-toggle.active-extreme { background: rgba(255,42,133,0.15); border-color: rgba(255,42,133,0.4); color: var(--extreme-color); }
+
+    .btn-add {
+      background: linear-gradient(135deg, var(--accent-pink), #c01060);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-add:active { transform: scale(0.97); }
+
+    .custom-list-section { display: flex; flex-direction: column; gap: 10px; }
+    .custom-list-section h3 { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+
+    .custom-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: fadeInUp 0.3s ease both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .custom-item-text { flex: 1; font-size: 13px; color: var(--text-soft); line-height: 1.4; }
+    .custom-item-meta { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+    .mini-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 2px 8px;
+      border-radius: 50px;
+      text-transform: uppercase;
+    }
+    .badge-truth   { background: rgba(91,111,255,0.18);  color: var(--accent-blue2); }
+    .badge-dare    { background: rgba(255,42,133,0.18);  color: var(--accent-pink2); }
+    .badge-mild    { background: rgba(67,233,123,0.12);  color: var(--mild-color);   }
+    .badge-spicy   { background: rgba(250,130,49,0.12);  color: var(--spicy-color);  }
+    .badge-extreme { background: rgba(255,42,133,0.12); color: var(--extreme-color);}
+
+    .btn-delete {
+      background: rgba(255,59,59,0.1);
+      border: 1px solid rgba(255,59,59,0.2);
+      color: #ff5e5e;
+      font-size: 14px;
+      border-radius: 8px;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .btn-delete:hover { background: rgba(255,59,59,0.25); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 24px;
+      background: rgba(255,255,255,0.02);
+      border: 1px dashed rgba(255,255,255,0.08);
+      border-radius: var(--radius-md);
+    }
+
+    /* ═══════════════════════════════════════
+       PROGRESS INDICATOR
+    ═══════════════════════════════════════ */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN WELCOME HERO
+    ═══════════════════════════════════════ */
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,42,133,0.15);
+      border-radius: var(--radius-lg);
+      padding: 6px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    /* ═══════════════════════════════════════
+       MISC
+    ═══════════════════════════════════════ */
+    .text-center { text-align: center; }
+    .gap-sm { gap: 8px; }
+    .w-full { width: 100%; }
+
+    .score-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .score-chip {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .score-name { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+    .score-num  { font-size: 22px; font-weight: 800; color: var(--text-bright); }
+
+    /* Celebration overlay */
+    .confetti-wrap {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      display: none;
+    }
+    .confetti-wrap.show { display: block; }
+    .confetti-particle {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg-card);
+      border: 1px solid rgba(255,42,133,0.3);
+      color: var(--text-bright);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 50px;
+      z-index: 1000;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @media (min-height: 700px) {
+      .welcome-inner { padding-top: 48px; padding-bottom: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Atmospheric background -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- Confetti layer -->
+<div class="confetti-wrap" id="confetti"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1: WELCOME
+════════════════════════════════════════ -->
+<div class="screen active" id="screen-welcome">
+  <button class="btn-icon" id="btn-gear" title="Settings" onclick="showScreen('settings')">⚙️</button>
+  <div class="welcome-inner">
+    <div class="logo-wrap">
+      <span class="flame-icon">🔥</span>
+      <div class="logo-title">Ignite</div>
+      <div class="logo-sub">Truth or Dare · For Two</div>
+    </div>
+
+    <div class="hero-card">
+      <div class="player-inputs">
+        <div style="display:flex; gap:10px;">
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Player 1</label>
+            <div class="input-wrap">
+              <span class="icon">👤</span>
+              <input type="text" id="p1-name" placeholder="Your name" maxlength="16" />
+            </div>
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Player 2</label>
+            <div class="input-wrap">
+              <span class="icon">👤</span>
+              <input type="text" id="p2-name" placeholder="Their name" maxlength="16" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="width:100%; display:flex; flex-direction:column; gap:12px; align-items:center;">
+      <button class="btn btn-primary w-full" onclick="startGame()" style="border-radius:var(--radius-lg);">
+        <span>🔥</span> Start Game
+      </button>
+      <p class="welcome-tagline">Three tiers of Truth or Dare — from playful to pulse-racing. You've been warned.</p>
+    </div>
+
+    <div class="score-row" id="score-display" style="display:none">
+      <div class="score-chip">
+        <div class="score-name" id="score-p1-name">P1</div>
+        <div class="score-num" id="score-p1">0</div>
+      </div>
+      <div class="score-chip" style="text-align:center;">
+        <div class="score-name" style="font-size:18px;">VS</div>
+        <div class="score-num" style="font-size:11px; color:var(--text-muted);">ROUNDS</div>
+      </div>
+      <div class="score-chip">
+        <div class="score-name" id="score-p2-name">P2</div>
+        <div class="score-num" id="score-p2">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2: CATEGORY SELECTION
+════════════════════════════════════════ -->
+<div class="screen" id="screen-category">
+  <div class="inner">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding-top:12px;">
+      <div class="player-badge">
+        <div class="player-dot"></div>
+        <span id="cat-player-name">Alex's Turn</span>
+      </div>
+      <h2 style="margin-top:4px;">Choose Your Heat</h2>
+      <p style="font-size:13px; color:var(--text-muted);">Pick a category to get your prompt</p>
+    </div>
+
+    <div class="category-cards">
+      <div class="cat-card mild" onclick="selectCategory('mild')">
+        <span class="cat-icon">🌿</span>
+        <div class="cat-info">
+          <div class="cat-name">Mild</div>
+          <div class="cat-desc">Fun, lighthearted & ice-breakers</div>
+        </div>
+        <span class="cat-tag">SAFE</span>
+        <span class="cat-arrow">›</span>
+      </div>
+      <div class="cat-card spicy" onclick="selectCategory('spicy')">
+        <span class="cat-icon">🌶️</span>
+        <div class="cat-info">
+          <div class="cat-name">Spicy</div>
+          <div class="cat-desc">Flirty, romantic & deep questions</div>
+        </div>
+        <span class="cat-tag">WARM</span>
+        <span class="cat-arrow">›</span>
+      </div>
+      <div class="cat-card extreme" onclick="selectCategory('extreme')">
+        <span class="cat-icon">🔥</span>
+        <div class="cat-info">
+          <div class="cat-name">Extreme</div>
+          <div class="cat-desc">Uncensored, bold & provocative</div>
+        </div>
+        <span class="cat-tag">HOT 🔞</span>
+        <span class="cat-arrow">›</span>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost w-full" onclick="showScreen('welcome')">← Back to Home</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3: GAMEPLAY
+════════════════════════════════════════ -->
+<div class="screen" id="screen-game">
+  <div class="inner">
+    <!-- Header -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px;">
+      <div class="player-badge">
+        <div class="player-dot"></div>
+        <span id="game-player-name">Alex</span>
+      </div>
+      <div id="game-cat-badge" class="category-pill pill-mild">🌿 Mild</div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <!-- Choice buttons -->
+    <div class="choice-area" id="choice-area">
+      <button class="choice-btn choice-truth btn" onclick="pickChoice('truth')">
+        <div class="choice-label">
+          <span class="choice-word">Truth</span>
+          <span class="choice-sub">Answer honestly</span>
+        </div>
+        <span class="choice-emoji">💬</span>
+      </button>
+      <button class="choice-btn choice-dare btn" onclick="pickChoice('dare')">
+        <div class="choice-label">
+          <span class="choice-word">Dare</span>
+          <span class="choice-sub">Accept the challenge</span>
+        </div>
+        <span class="choice-emoji">⚡</span>
+      </button>
+    </div>
+
+    <!-- Prompt reveal card -->
+    <div class="prompt-card-wrap" id="prompt-wrap">
+      <div class="prompt-card" id="prompt-card">
+        <div class="prompt-glow"></div>
+        <div class="prompt-type-badge" id="prompt-type-badge">TRUTH</div>
+        <p class="prompt-text" id="prompt-text">Prompt goes here</p>
+        <div class="category-pill" id="prompt-cat-pill">🌿 Mild</div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-back-cat btn" onclick="backToChoices()">↩ Again</button>
+        <button class="btn btn-next btn" onclick="nextPlayer()">Next Player →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4: SETTINGS
+════════════════════════════════════════ -->
+<div class="screen" id="screen-settings">
+  <div style="width:100%; max-width:420px; align-self:center; display:flex; flex-direction:column; gap:16px; padding:16px 20px 40px;">
+
+    <div style="display:flex; align-items:center; gap:12px; padding-top:8px;">
+      <h2 style="flex:1;">⚙️ Custom Prompts</h2>
+      <button class="btn btn-ghost" onclick="showScreen('welcome')" style="font-size:13px; padding:10px 16px;">← Back</button>
+    </div>
+
+    <div class="add-prompt-card">
+      <h3>✏️ Add a Custom Prompt</h3>
+
+      <div>
+        <div class="input-label" style="margin-bottom:6px;">Type</div>
+        <div class="type-row">
+          <div class="type-toggle" id="toggle-truth" onclick="setType('truth')">💬 Truth</div>
+          <div class="type-toggle" id="toggle-dare" onclick="setType('dare')">⚡ Dare</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="input-label" style="margin-bottom:6px;">Category</div>
+        <div class="cat-row">
+          <div class="cat-toggle" id="ctoggle-mild" onclick="setCat('mild')">🌿 Mild</div>
+          <div class="cat-toggle" id="ctoggle-spicy" onclick="setCat('spicy')">🌶️ Spicy</div>
+          <div class="cat-toggle" id="ctoggle-extreme" onclick="setCat('extreme')">🔥 Extreme</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="input-label" style="margin-bottom:6px;">Your Prompt</div>
+        <textarea id="custom-prompt-text" placeholder="Type your custom truth or dare here..."></textarea>
+      </div>
+
+      <button class="btn-add" onclick="addCustomPrompt()">+ Add Prompt</button>
+    </div>
+
+    <div class="custom-list-section">
+      <div class="input-label">Saved Custom Prompts</div>
+      <div id="custom-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA — 60+ hardcoded prompts
+// ═══════════════════════════════════════════════════════
+const PROMPTS = {
+  mild: {
+    truth: [
+      "What is the most embarrassing song you secretly love?",
+      "What is one habit of mine that you secretly find really cute?",
+      "If you had to describe our relationship in three words, what would they be?",
+      "What was your very first impression of me when we met?",
+      "Have you ever pretended to be busy to avoid a social event? What was it?",
+      "What is one thing about yourself that you would change if you could?",
+      "What is the weirdest thing you have ever eaten on a dare?",
+      "Have you ever had a secret crush on one of your friends? Who?",
+      "What is the most childish thing you still do?",
+      "What is a talent or skill you have that most people do not know about?",
+    ],
+    dare: [
+      "Text the third contact in your phone a random, uplifting compliment right now.",
+      "Do your best impression of me for one full minute.",
+      "Let your partner go through your camera roll for 30 seconds.",
+      "Send a voice note to a friend singing a line from your favorite song.",
+      "Try to lick your elbow and let me watch you fail.",
+      "Do 10 push-ups right now, no excuses.",
+      "Let your partner post a status on your social media of their choice.",
+      "Speak in a made-up accent for the next 5 minutes.",
+      "Show the last photo you took on your phone.",
+      "Do your best catwalk strut across the room three times.",
+    ],
+  },
+  spicy: {
+    truth: [
+      "What is the most romantic thing you have ever done for someone, and would you do it for me?",
+      "What part of my body do you find yourself most attracted to?",
+      "Have you ever had a dream about me? Describe it in detail.",
+      "What is one thing you have always wanted to try in our relationship but haven't brought up?",
+      "What was the exact moment you knew you were falling for me?",
+      "What is the most attractive thing I do without even realizing it?",
+      "Describe your ideal date night with me from start to finish.",
+      "What is one compliment you have wanted to give me but have been too shy to say?",
+      "What is something about me that drives you absolutely crazy in a good way?",
+      "Have you ever been jealous of someone in my life? Be honest.",
+    ],
+    dare: [
+      "Give me a 60-second neck and shoulder massage right now.",
+      "Whisper the most romantic thing you have ever thought about me into my ear.",
+      "Hold eye contact with me for 60 full seconds without looking away.",
+      "Feed me a piece of your favorite snack without using your hands.",
+      "Write my name somewhere on your body in pen and show me.",
+      "Do your best slow dance with me for one full song right now.",
+      "Tell me exactly where and how you want me to touch you tonight.",
+      "Take a photo of us together right now and set it as your lock screen.",
+      "Recreate our first kiss exactly as you remember it.",
+      "Blindfold me and give me a gentle, 30-second facial massage.",
+    ],
+  },
+  extreme: {
+    truth: [
+      "What is your absolute wildest fantasy that you have never told anyone, and are you willing to explore it with me?",
+      "Describe in explicit detail the hottest moment we have ever shared together.",
+      "What is one thing I could do right now that would turn you on the most?",
+      "Have you ever thought about me in an intensely intimate way during a completely inappropriate moment? Tell me every detail.",
+      "What is the one location outside of a bedroom where you have always wanted to be intimate with me?",
+      "What is something you want me to do to you tonight that you have been too nervous to ask for?",
+      "If I blindfolded you and surprised you with one specific intimate act, what would you secretly be hoping it was?",
+      "What is the dirtiest thought you have had about me in the past 24 hours?",
+      "Have you ever pushed a personal boundary for me or because of me? What was it and how did it feel?",
+      "What is one fantasy you have involving props, settings, or roleplay that you want us to try together?",
+    ],
+    dare: [
+      "Without words, use only touch to show me exactly what you want right now — you have 90 seconds.",
+      "Find the most intimate message or thought in your notes app or drafts folder and read it aloud to me.",
+      "Let me trace a path anywhere on your body with an ice cube while you sit completely still.",
+      "Strip down to just your underwear, put on a song, and give me your most seductive 60-second performance.",
+      "Write the single raunchiest thing you want to do with me on a piece of paper, fold it, and trade it with me — we open at the same time.",
+      "Let me kiss you anywhere I want for 30 uninterrupted seconds — you have no say in the location.",
+      "Narrate your wildest fantasy about us out loud in complete detail without stopping or editing yourself.",
+      "Send me the most suggestive text message you can write right now, then put the phone down and fulfill it.",
+      "Take off one item of clothing for every wrong answer in a two-minute rapid-fire question round — I ask, you answer.",
+      "Let me take full control for the next ten minutes — you do exactly what I say without questioning.",
+    ],
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let state = {
+  players: ['Player 1', 'Player 2'],
+  current: 0,
+  category: 'mild',
+  usedPrompts: { mild:{truth:[],dare:[]}, spicy:{truth:[],dare:[]}, extreme:{truth:[],dare:[]} },
+  scores: [0, 0],
+  totalRounds: 0,
+};
+
+// ═══════════════════════════════════════════════════════
+//  SCREEN TRANSITIONS
+// ═══════════════════════════════════════════════════════
+function showScreen(id) {
+  const all = document.querySelectorAll('.screen');
+  const next = document.getElementById('screen-' + id);
+  all.forEach(s => {
+    if (s === next) return;
+    if (s.classList.contains('active')) {
+      s.classList.add('exit');
+      s.classList.remove('active');
+      setTimeout(() => s.classList.remove('exit'), 450);
+    }
+  });
+  setTimeout(() => {
+    next.classList.remove('exit');
+    next.classList.add('active');
+  }, 50);
+
+  // Side effects
+  if (id === 'settings') renderCustomList();
+}
+
+// ═══════════════════════════════════════════════════════
+//  WELCOME / SETUP
+// ═══════════════════════════════════════════════════════
+function startGame() {
+  const p1 = document.getElementById('p1-name').value.trim() || 'Player 1';
+  const p2 = document.getElementById('p2-name').value.trim() || 'Player 2';
+  state.players = [p1, p2];
+  state.current = 0;
+  state.scores = [0, 0];
+  state.totalRounds = 0;
+  state.usedPrompts = { mild:{truth:[],dare:[]}, spicy:{truth:[],dare:[]}, extreme:{truth:[],dare:[]} };
+
+  document.getElementById('score-p1-name').textContent = p1;
+  document.getElementById('score-p2-name').textContent = p2;
+  document.getElementById('score-display').style.display = 'flex';
+
+  showScreen('category');
+  updateCategoryHeader();
+}
+
+function updateCategoryHeader() {
+  document.getElementById('cat-player-name').textContent = state.players[state.current] + "'s Turn";
+}
+
+// ═══════════════════════════════════════════════════════
+//  CATEGORY SELECTION
+// ═══════════════════════════════════════════════════════
+function selectCategory(cat) {
+  state.category = cat;
+  showScreen('game');
+  resetGameScreen();
+}
+
+function resetGameScreen() {
+  const p = state.players[state.current];
+  document.getElementById('game-player-name').textContent = p;
+
+  const catBadge = document.getElementById('game-cat-badge');
+  const catMap = { mild: '🌿 Mild', spicy: '🌶️ Spicy', extreme: '🔥 Extreme' };
+  const catClass = { mild: 'pill-mild', spicy: 'pill-spicy', extreme: 'pill-extreme' };
+  catBadge.textContent = catMap[state.category];
+  catBadge.className = 'category-pill ' + catClass[state.category];
+
+  document.getElementById('choice-area').style.display = 'flex';
+  document.getElementById('prompt-wrap').classList.remove('visible');
+}
+
+// ═══════════════════════════════════════════════════════
+//  GAMEPLAY
+// ═══════════════════════════════════════════════════════
+function getPromptPool(cat, type) {
+  const base = (PROMPTS[cat] && PROMPTS[cat][type]) ? [...PROMPTS[cat][type]] : [];
+  const custom = getCustomPrompts().filter(c => c.cat === cat && c.type === type).map(c => c.text);
+  return [...base, ...custom];
+}
+
+function pickChoice(type) {
+  const cat = state.category;
+  const pool = getPromptPool(cat, type);
+
+  // Reset if deck exhausted
+  if (state.usedPrompts[cat][type].length >= pool.length) {
+    state.usedPrompts[cat][type] = [];
+  }
+
+  const available = pool.filter((_, i) => !state.usedPrompts[cat][type].includes(i));
+  const idx = pool.indexOf(available[Math.floor(Math.random() * available.length)]);
+  state.usedPrompts[cat][type].push(idx);
+
+  const promptText = pool[idx];
+
+  // Update progress
+  const progress = Math.round((state.usedPrompts[cat][type].length / pool.length) * 100);
+  document.getElementById('progress-bar').style.width = progress + '%';
+
+  // Show card
+  const card = document.getElementById('prompt-card');
+  card.className = 'prompt-card ' + (type === 'truth' ? 'truth-card' : 'dare-card');
+
+  const badge = document.getElementById('prompt-type-badge');
+  badge.textContent = type === 'truth' ? '💬 TRUTH' : '⚡ DARE';
+  badge.style.display = 'inline-flex';
+
+  document.getElementById('prompt-text').textContent = promptText;
+
+  const catMap = { mild: '🌿 Mild', spicy: '🌶️ Spicy', extreme: '🔥 Extreme' };
+  const catClass = { mild: 'pill-mild', spicy: 'pill-spicy', extreme: 'pill-extreme' };
+  const pill = document.getElementById('prompt-cat-pill');
+  pill.textContent = catMap[cat];
+  pill.className = 'category-pill ' + catClass[cat];
+
+  document.getElementById('choice-area').style.display = 'none';
+  const wrap = document.getElementById('prompt-wrap');
+  wrap.classList.add('visible');
+
+  // Re-trigger animation
+  card.style.animation = 'none';
+  requestAnimationFrame(() => { card.style.animation = ''; });
+
+  state.scores[state.current]++;
+  state.totalRounds++;
+  updateScoreDisplay();
+  showConfetti();
+}
+
+function backToChoices() {
+  document.getElementById('choice-area').style.display = 'flex';
+  document.getElementById('prompt-wrap').classList.remove('visible');
+}
+
+function nextPlayer() {
+  state.current = state.current === 0 ? 1 : 0;
+  showScreen('category');
+  updateCategoryHeader();
+  document.getElementById('choice-area').style.display = 'flex';
+  document.getElementById('prompt-wrap').classList.remove('visible');
+}
+
+function updateScoreDisplay() {
+  document.getElementById('score-p1').textContent = state.scores[0];
+  document.getElementById('score-p2').textContent = state.scores[1];
+}
+
+// ═══════════════════════════════════════════════════════
+//  SETTINGS / CUSTOM PROMPTS
+// ═══════════════════════════════════════════════════════
+let newType = 'truth';
+let newCat  = 'mild';
+
+function setType(t) {
+  newType = t;
+  document.getElementById('toggle-truth').className = 'type-toggle' + (t==='truth'?' active-truth':'');
+  document.getElementById('toggle-dare').className  = 'type-toggle' + (t==='dare' ?' active-dare':'');
+}
+
+function setCat(c) {
+  newCat = c;
+  document.getElementById('ctoggle-mild').className    = 'cat-toggle' + (c==='mild'   ?' active-mild':'');
+  document.getElementById('ctoggle-spicy').className   = 'cat-toggle' + (c==='spicy'  ?' active-spicy':'');
+  document.getElementById('ctoggle-extreme').className = 'cat-toggle' + (c==='extreme'?' active-extreme':'');
+}
+
+function getCustomPrompts() {
+  try { return JSON.parse(localStorage.getItem('ignite_custom') || '[]'); }
+  catch { return []; }
+}
+
+function saveCustomPrompts(arr) {
+  localStorage.setItem('ignite_custom', JSON.stringify(arr));
+}
+
+function addCustomPrompt() {
+  const text = document.getElementById('custom-prompt-text').value.trim();
+  if (!text) { showToast('Please enter a prompt first!'); return; }
+  const arr = getCustomPrompts();
+  arr.push({ id: Date.now(), text, type: newType, cat: newCat });
+  saveCustomPrompts(arr);
+  document.getElementById('custom-prompt-text').value = '';
+  renderCustomList();
+  showToast('Prompt added! 🔥');
+}
+
+function deleteCustomPrompt(id) {
+  const arr = getCustomPrompts().filter(p => p.id !== id);
+  saveCustomPrompts(arr);
+  renderCustomList();
+  showToast('Prompt removed.');
+}
+
+function renderCustomList() {
+  const arr = getCustomPrompts();
+  const el = document.getElementById('custom-list');
+  if (!arr.length) {
+    el.innerHTML = '<div class="empty-state">No custom prompts yet.<br>Add your own spicy ideas above!</div>';
+    return;
+  }
+  el.innerHTML = arr.map(p => `
+    <div class="custom-item">
+      <div class="custom-item-text">
+        ${escHtml(p.text)}
+        <div class="custom-item-meta">
+          <span class="mini-badge badge-${p.type}">${p.type === 'truth' ? '💬 Truth' : '⚡ Dare'}</span>
+          <span class="mini-badge badge-${p.cat}">${p.cat === 'mild' ? '🌿 Mild' : p.cat === 'spicy' ? '🌶️ Spicy' : '🔥 Extreme'}</span>
+        </div>
+      </div>
+      <button class="btn-delete" onclick="deleteCustomPrompt(${p.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════════════
+//  CONFETTI
+// ═══════════════════════════════════════════════════════
+function showConfetti() {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  wrap.classList.add('show');
+  const colors = ['#ff2a85','#ff6bb5','#5b6fff','#9b4dff','#43e97b','#fa8231','#fff'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = '-10px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.width = (6 + Math.random() * 8) + 'px';
+    p.style.height = (6 + Math.random() * 8) + 'px';
+    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    p.style.animationDuration = (0.8 + Math.random() * 1) + 's';
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    wrap.appendChild(p);
+  }
+  setTimeout(() => {
+    wrap.classList.remove('show');
+    wrap.innerHTML = '';
+  }, 1800);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+setType('truth');
+setCat('mild');
+</script>
+</body>
+</html>
